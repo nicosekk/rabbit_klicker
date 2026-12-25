@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Кибер-Кролик">
+    <meta name="theme-color" content="#090913">
+    <link rel="apple-touch-icon" id="apple-touch-icon" sizes="180x180" href="">
+    <link rel="icon" type="image/png" id="favicon-icon" href="">
+    <title>Кибер-Кролик iOS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 50% 30%, #16162c 0%, #090913 100%);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            padding-left: calc(16px + env(safe-area-inset-left));
+            padding-right: calc(16px + env(safe-area-inset-right));
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 36px 36px; }
+        }
+
+        .header, .main-stage, .upgrades, .challenge-card {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            flex-shrink: 0;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #00f3ff;
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.7), 0 0 24px rgba(0, 243, 255, 0.3);
+        }
+
+        .icon-btn {
+            position: absolute;
+            background: rgba(18, 20, 38, 0.85);
+            border: 1.5px solid rgba(0, 243, 255, 0.4);
+            color: #00f3ff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+            transition: transform 0.12s ease, border-color 0.2s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.9);
+        }
+
+        .reset-btn {
+            left: 0;
+            border-color: rgba(255, 0, 127, 0.45);
+            color: #ff007f;
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.2);
+        }
+
+        .sound-toggle {
+            right: 0;
+        }
+
+        .sound-toggle.muted {
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #64748b;
+            box-shadow: none;
+        }
+
+        .score-box {
+            background: rgba(18, 20, 38, 0.88);
+            border: 1.5px solid rgba(0, 243, 255, 0.4);
+            padding: 10px 24px;
+            border-radius: 22px;
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.15), inset 0 0 12px rgba(0, 243, 255, 0.08);
+            display: inline-block;
+            min-width: 240px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .score-value {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: #ff007f;
+            text-shadow: 0 0 14px rgba(255, 0, 127, 0.75);
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-value.bump {
+            animation: scoreBump 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes scoreBump {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.13); }
+            100% { transform: scale(1); }
+        }
+
+        .score-label {
+            font-size: 0.84rem;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .evolution-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            background: rgba(188, 19, 254, 0.18);
+            border: 1px solid #bc13fe;
+            color: #e879f9;
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.35);
+        }
+
+        .save-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: rgba(57, 255, 20, 0.12);
+            border: 1px solid rgba(57, 255, 20, 0.45);
+            color: #39ff14;
+            transition: opacity 0.3s ease;
+        }
+
+        .challenge-card {
+            width: 100%;
+            max-width: 420px;
+            margin-top: 10px;
+            background: rgba(20, 22, 42, 0.94);
+            border: 1.5px solid #ffd700;
+            border-radius: 16px;
+            padding: 10px 14px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.25), inset 0 0 10px rgba(255, 215, 0, 0.08);
+            animation: slideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .challenge-card.hidden {
+            display: none;
+        }
+
+        .challenge-card.urgent {
+            border-color: #ff2a55;
+            box-shadow: 0 0 24px rgba(255, 42, 85, 0.45);
+            animation: urgentPulse 0.6s infinite alternate;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes urgentPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
+
+        .challenge-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .challenge-tag {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #ffd700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+
+        .challenge-timer {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #00f3ff;
+            background: rgba(0, 243, 255, 0.15);
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .challenge-desc {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .challenge-bar-bg {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .challenge-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffd700, #ff007f);
+            border-radius: 999px;
+            transition: width 0.15s ease-out;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        .main-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 0;
+        }
+
+        .rabbit-circle {
+            width: min(58vw, 235px);
+            height: min(58vw, 235px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #24193e 0%, #0f0c20 100%);
+            border: 4px solid #00f3ff;
+            box-shadow:
+                0 0 30px rgba(0, 243, 255, 0.45),
+                0 0 60px rgba(188, 19, 254, 0.25),
+                inset 0 0 25px rgba(0, 243, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            animation: circleBreath 3.5s ease-in-out infinite;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        @keyframes circleBreath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.025); }
+        }
+
+        .rabbit-circle.clicked {
+            animation: jellyClick 0.32s cubic-bezier(0.25, 1.5, 0.5, 1);
+        }
+
+        @keyframes jellyClick {
+            0% { transform: scale(1, 1); }
+            25% { transform: scale(0.88, 1.1); }
+            55% { transform: scale(1.08, 0.94); }
+            80% { transform: scale(0.97, 1.02); }
+            100% { transform: scale(1, 1); }
+        }
+
+        .rabbit-circle.evolve-flash {
+            animation: evolveBurst 0.7s ease-out;
+        }
+
+        @keyframes evolveBurst {
+            0% { transform: scale(1); filter: brightness(1); }
+            40% { transform: scale(1.16) rotate(4deg); filter: brightness(1.8); }
+            70% { transform: scale(0.95) rotate(-3deg); filter: brightness(1.2); }
+            100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+        }
+
+        .rabbit-circle.tier-2 {
+            border-color: #bc13fe;
+            box-shadow: 0 0 35px rgba(188, 19, 254, 0.55), 0 0 70px rgba(0, 243, 255, 0.3), inset 0 0 30px rgba(188, 19, 254, 0.3);
+        }
+
+        .rabbit-circle.tier-3 {
+            border-color: #ff007f;
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.65), 0 0 80px rgba(188, 19, 254, 0.4), inset 0 0 35px rgba(255, 0, 127, 0.35);
+        }
+
+        .rabbit-circle.tier-4 {
+            border-color: #39ff14;
+            box-shadow: 0 0 45px rgba(57, 255, 20, 0.7), 0 0 90px rgba(0, 243, 255, 0.45), inset 0 0 40px rgba(57, 255, 20, 0.35);
+        }
+
+        .click-ripple {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 3px solid #00f3ff;
+            pointer-events: none;
+            animation: rippleExpand 0.5s ease-out forwards;
+        }
+
+        @keyframes rippleExpand {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.36); opacity: 0; }
+        }
+
+        .rabbit-svg {
+            width: 70%;
+            height: 70%;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.4));
+            animation: rabbitFloat 2.8s ease-in-out infinite;
+        }
+
+        @keyframes rabbitFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        #ear-l-group {
+            transform-origin: 76px 88px;
+            animation: earWiggleL 4s ease-in-out infinite;
+        }
+
+        #ear-r-group {
+            transform-origin: 124px 88px;
+            animation: earWiggleR 4.5s ease-in-out infinite;
+        }
+
+        @keyframes earWiggleL {
+            0%, 80%, 100% { transform: rotate(0deg); }
+            85% { transform: rotate(-9deg); }
+            92% { transform: rotate(4deg); }
+        }
+
+        @keyframes earWiggleR {
+            0%, 75%, 100% { transform: rotate(0deg); }
+            82% { transform: rotate(10deg); }
+            90% { transform: rotate(-4deg); }
+        }
+
+        #acc-aura {
+            transform-origin: 100px 115px;
+            animation: auraSpin 10s linear infinite;
+        }
+
+        @keyframes auraSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .floating-plus {
+            position: fixed;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #00f3ff;
+            pointer-events: none;
+            animation: floatUp 0.75s ease-out forwards;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.9), 0 0 20px rgba(255, 0, 127, 0.6);
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+            50% { opacity: 1; transform: translate(-50%, -115%) scale(1.22); }
+            100% { opacity: 0; transform: translate(-50%, -175%) scale(1); }
+        }
+
+        .spark-particle {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99;
+            animation: sparkFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkFly {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.1); }
+        }
+
+        .toast-banner {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-140px);
+            background: rgba(15, 23, 42, 0.96);
+            border: 2px solid #39ff14;
+            color: #39ff14;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.5);
+            z-index: 200;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-banner.fail {
+            border-color: #ff2a55;
+            color: #ff2a55;
+            box-shadow: 0 0 25px rgba(255, 42, 85, 0.5);
+        }
+
+        .upgrades {
+            width: 100%;
+            max-width: 420px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .upgrade-btn {
+            background: rgba(18, 20, 38, 0.92);
+            border: 1.5px solid rgba(188, 19, 254, 0.45);
+            border-radius: 18px;
+            padding: 14px 14px;
+            min-height: 92px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(188, 19, 254, 0.08);
+            touch-action: manipulation;
+        }
+
+        .upgrade-btn:active:not(:disabled) {
+            transform: scale(0.95);
+            border-color: #00f3ff;
+        }
+
+        .upgrade-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            border-color: rgba(148, 163, 184, 0.25);
+            box-shadow: none;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #f8fafc;
+        }
+
+        .upgrade-lvl {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #00f3ff;
+            background: rgba(0, 243, 255, 0.12);
+            padding: 2px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .upgrade-desc {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-bottom: 7px;
+        }
+
+        .upgrade-cost {
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: #39ff14;
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-banner" id="toast">Испытание выполнено! +50 очков</div>
+
+    <div class="header">
+        <div class="top-bar">
+            <button class="icon-btn reset-btn" id="reset-btn" aria-label="Сбросить прогресс" title="Сбросить прогресс">↺</button>
+            <h1>Кибер-Кролик</h1>
+            <button class="icon-btn sound-toggle" id="sound-btn" aria-label="Звук" title="Звук">🔊</button>
+        </div>
+        <div class="score-box">
+            <div class="score-value" id="score">0</div>
+            <div class="score-label" id="stats">За клик: 1 | В секунду: 0</div>
+            <div class="status-row">
+                <div class="evolution-badge" id="evo-stage">Форма 1: Базовый юнит</div>
+                <div class="save-badge" id="save-indicator">💾 Сохранено</div>
+            </div>
+        </div>
+
+        <div class="challenge-card hidden" id="challenge-card">
+            <div class="challenge-top">
+                <span class="challenge-tag" id="challenge-tag">⚡ Испытание #1</span>
+                <span class="challenge-timer" id="challenge-timer">10.0с</span>
+            </div>
+            <div class="challenge-desc" id="challenge-desc">Сделай 15 кликов за 10 секунд!</div>
+            <div class="challenge-bar-bg">
+                <div class="challenge-bar-fill" id="challenge-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-stage">
+        <div class="rabbit-circle" id="click-circle" role="button" tabindex="0" aria-label="Кликнуть по кролику">
+            <svg class="rabbit-svg" id="rabbit-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <g id="acc-aura" style="display: none;" filter="url(#neon-glow)">
+                    <circle cx="100" cy="115" r="76" fill="none" stroke="#39ff14" stroke-width="2" stroke-dasharray="10 6" />
+                    <polygon points="100,14 106,26 94,26" fill="#39ff14" />
+                    <polygon points="24,115 36,109 36,121" fill="#39ff14" />
+                    <polygon points="176,115 164,109 164,121" fill="#39ff14" />
+                </g>
+
+                <g id="rabbit-ears">
+                    <g id="ear-l-group">
+                        <ellipse id="ear-l-outer" cx="72" cy="54" rx="17" ry="45" transform="rotate(-10 72 54)" fill="#1e1b38" stroke="#00f3ff" stroke-width="3"/>
+                        <ellipse id="ear-l-inner" cx="72" cy="56" rx="8" ry="33" transform="rotate(-10 72 56)" fill="#ff007f" opacity="0.85"/>
+                    </g>
+                    <g id="ear-r-group">
+                        <ellipse id="ear-r-outer" cx="128" cy="54" rx="17" ry="45" transform="rotate(10 128 54)" fill="#1e1b38" stroke="#00f3ff" stroke-width="3"/>
+                        <ellipse id="ear-r-inner" cx="128" cy="56" rx="8" ry="33" transform="rotate(10 128 56)" fill="#ff007f" opacity="0.85"/>
+                    </g>
+                </g>
+
+                <circle id="rabbit-head" cx="100" cy="124" r="52" fill="#181630" stroke="#00f3ff" stroke-width="3.5"/>
+
+                <g id="acc-crown" style="display: none;" filter="url(#neon-glow)">
+                    <path d="M78 74 L86 58 L100 68 L114 58 L122 74 Z" fill="none" stroke="#ff007f" stroke-width="3" stroke-linejoin="round"/>
+                    <circle cx="86" cy="56" r="3" fill="#00f3ff"/>
+                    <circle cx="100" cy="66" r="3" fill="#39ff14"/>
+                    <circle cx="114" cy="56" r="3" fill="#00f3ff"/>
+                </g>
+
+                <ellipse id="cheek-l" cx="66" cy="132" rx="10" ry="6" fill="#ff007f" opacity="0.65"/>
+                <ellipse id="cheek-r" cx="134" cy="132" rx="10" ry="6" fill="#ff007f" opacity="0.65"/>
+
+                <g id="eyes-normal">
+                    <circle cx="78" cy="114" r="7.5" fill="#00f3ff" filter="url(#neon-glow)"/>
+                    <circle cx="75.5" cy="111.5" r="2.5" fill="#ffffff"/>
+                    <circle cx="122" cy="114" r="7.5" fill="#00f3ff" filter="url(#neon-glow)"/>
+                    <circle cx="119.5" cy="111.5" r="2.5" fill="#ffffff"/>
+                </g>
+
+                <g id="acc-visor" style="display: none;" filter="url(#neon-glow)">
+                    <rect x="58" y="104" width="84" height="19" rx="6" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2.5"/>
+                    <line x1="65" y1="113" x2="92" y2="113" stroke="#ff007f" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="108" y1="113" x2="135" y2="113" stroke="#ff007f" stroke-width="3" stroke-linecap="round"/>
+                </g>
+
+                <path id="rabbit-nose" d="M93 127 Q100 123 107 127 Q100 135 93 127 Z" fill="#ff007f"/>
+
+                <path id="rabbit-mouth" d="M100 133 L100 140 M100 140 Q92 146 86 140 M100 140 Q108 146 114 140" stroke="#00f3ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                <line x1="40" y1="124" x2="60" y2="127" stroke="#bc13fe" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="40" y1="134" x2="60" y2="133" stroke="#bc13fe" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="160" y1="124" x2="140" y2="127" stroke="#bc13fe" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="160" y1="134" x2="140" y2="133" stroke="#bc13fe" stroke-width="2.5" stroke-linecap="round"/>
+
+                <g id="acc-bowtie" style="display: none;" filter="url(#neon-glow)">
+                    <polygon points="100,168 82,159 82,177" fill="#bc13fe" stroke="#00f3ff" stroke-width="1.5"/>
+                    <polygon points="100,168 118,159 118,177" fill="#bc13fe" stroke="#00f3ff" stroke-width="1.5"/>
+                    <circle cx="100" cy="168" r="4.5" fill="#00f3ff"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <div class="upgrades">
+        <button class="upgrade-btn" id="btn-click-power">
+            <div class="upgrade-header">
+                <div class="upgrade-title">Плазма-морковь</div>
+                <div class="upgrade-lvl" id="lvl-click">Ур. 0</div>
+            </div>
+            <div class="upgrade-desc">+1 к силе клика</div>
+            <div class="upgrade-cost" id="cost-click">Цена: 15</div>
+        </button>
+        <button class="upgrade-btn" id="btn-auto-click">
+            <div class="upgrade-header">
+                <div class="upgrade-title">Дрон-зайка</div>
+                <div class="upgrade-lvl" id="lvl-auto">Ур. 0</div>
+            </div>
+            <div class="upgrade-desc">+1 энергия в сек.</div>
+            <div class="upgrade-cost" id="cost-auto">Цена: 50</div>
+        </button>
+    </div>
+
+    <script>
+        // Генерация иконки приложения 180x180 для экрана «Домой» iOS (apple-touch-icon)
+        (function generateHomeScreenIcon() {
+            const size = 180;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Непрозрачный тёмно-неоновый фон (обязательно для iOS)
+            const bgGrad = ctx.createRadialGradient(90, 65, 10, 90, 90, 120);
+            bgGrad.addColorStop(0, '#1e1640');
+            bgGrad.addColorStop(1, '#090913');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Неоновое кольцо
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(90, 90, 74, 0, Math.PI * 2);
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 16;
+            ctx.stroke();
+            ctx.restore();
+
+            // Уши
+            function drawEar(cx, cy, angle) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angle);
+
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 13, 34, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e1b38';
+                ctx.fill();
+                ctx.lineWidth = 2.8;
+                ctx.strokeStyle = '#00f3ff';
+                ctx.shadowColor = '#00f3ff';
+                ctx.shadowBlur = 8;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(0, 2, 6, 24, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff007f';
+                ctx.shadowColor = '#ff007f';
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            drawEar(68, 56, -0.18);
+            drawEar(112, 56, 0.18);
+
+            // Голова
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(90, 108, 40, 0, Math.PI * 2);
+            ctx.fillStyle = '#181630';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#00f3ff';
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+            ctx.restore();
+
+            // Неоновые щёчки
+            ctx.fillStyle = 'rgba(255, 0, 127, 0.65)';
+            ctx.beginPath();
+            ctx.ellipse(64, 114, 7.5, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(116, 114, 7.5, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Глаза
+            [73, 107].forEach((ex) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ex, 100, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#00f3ff';
+                ctx.shadowColor = '#00f3ff';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(ex - 2, 98, 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Носик
+            ctx.beginPath();
+            ctx.moveTo(85, 110);
+            ctx.quadraticCurveTo(90, 107, 95, 110);
+            ctx.quadraticCurveTo(90, 116, 85, 110);
+            ctx.fillStyle = '#ff007f';
+            ctx.fill();
+
+            // Ротик
+            ctx.save();
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(90, 114);
+            ctx.lineTo(90, 120);
+            ctx.moveTo(90, 120);
+            ctx.quadraticCurveTo(84, 125, 79, 120);
+            ctx.moveTo(90, 120);
+            ctx.quadraticCurveTo(96, 125, 101, 120);
+            ctx.stroke();
+            ctx.restore();
+
+            // Усики
+            ctx.strokeStyle = '#bc13fe';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(44, 108); ctx.lineTo(59, 110);
+            ctx.moveTo(44, 116); ctx.lineTo(59, 115);
+            ctx.moveTo(136, 108); ctx.lineTo(121, 110);
+            ctx.moveTo(136, 116); ctx.lineTo(121, 115);
+            ctx.stroke();
+
+            const dataUrl = canvas.toDataURL('image/png');
+            const appleIcon = document.getElementById('apple-touch-icon');
+            const favIcon = document.getElementById('favicon-icon');
+            if (appleIcon) appleIcon.href = dataUrl;
+            if (favIcon) favIcon.href = dataUrl;
+        })();
+
+        // Блокировка случайного масштабирования жестами в iOS Safari
+        document.addEventListener('gesturestart', (e) => e.preventDefault());
+        document.addEventListener('dblclick', (e) => e.preventDefault());
+
+        // Звуковой движок для iOS Safari
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function unlockAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+            if (!soundEnabled) return;
+            unlockAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) {
+                osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            }
+
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function sfxClick() {
+            const pitch = 520 + Math.random() * 140;
+            playTone(pitch, 'sine', 0.07, 0.12, pitch * 1.4);
+        }
+
+        function sfxUpgrade() {
+            playTone(440, 'triangle', 0.12, 0.14, 660);
+            setTimeout(() => playTone(660, 'triangle', 0.16, 0.14, 880), 80);
+        }
+
+        function sfxEvolve() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                setTimeout(() => playTone(f, 'sawtooth', 0.22, 0.1), idx * 75);
+            });
+        }
+
+        function sfxChallengeStart() {
+            playTone(740, 'square', 0.1, 0.08);
+            setTimeout(() => playTone(987.77, 'square', 0.18, 0.08), 110);
+        }
+
+        // Система автосохранения в localStorage
+        const STORAGE_KEY = 'cyber_rabbit_ios_save_v2';
+
+        let score = 0;
+        let clickPower = 1;
+        let autoPerSec = 0;
+        let clickLevel = 0;
+        let autoLevel = 0;
+        let clickUpgradeCost = 15;
+        let autoUpgradeCost = 50;
+        let currentTier = 1;
+        let nextMilestoneIndex = 0;
+
+        const saveIndicatorEl = document.getElementById('save-indicator');
+        let saveBadgeTimer = null;
+
+        function pulseSaveIndicator() {
+            if (!saveIndicatorEl) return;
+            saveIndicatorEl.textContent = '💾 Сохранено';
+            saveIndicatorEl.style.opacity = '1';
+            clearTimeout(saveBadgeTimer);
+            saveBadgeTimer = setTimeout(() => {
+                saveIndicatorEl.style.opacity = '0.65';
+            }, 1200);
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    score,
+                    clickPower,
+                    autoPerSec,
+                    clickLevel,
+                    autoLevel,
+                    clickUpgradeCost,
+                    autoUpgradeCost,
+                    nextMilestoneIndex,
+                    savedAt: Date.now()
+                }));
+                pulseSaveIndicator();
+            } catch (e) {}
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                score = Number(data.score) || 0;
+                clickPower = Number(data.clickPower) || 1;
+                autoPerSec = Number(data.autoPerSec) || 0;
+                clickLevel = Number(data.clickLevel) || 0;
+                autoLevel = Number(data.autoLevel) || 0;
+                clickUpgradeCost = Number(data.clickUpgradeCost) || 15;
+                autoUpgradeCost = Number(data.autoUpgradeCost) || 50;
+                nextMilestoneIndex = Number(data.nextMilestoneIndex) || 0;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Гарантированное сохранение при сворачивании или закрытии вкладки в iOS
+        window.addEventListener('pagehide', saveGame);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveGame();
+            }
+        });
+
+        const challengeMilestones = [
+            { trigger: 25, type: 'clicks', target: 15, time: 8, reward: 40, title: 'Скоростной импульс' },
+            { trigger: 120, type: 'points', target: 60, time: 10, reward: 110, title: 'Энергосбор' },
+            { trigger: 350, type: 'clicks', target: 30, time: 10, reward: 250, title: 'Турбо-режим' },
+            { trigger: 900, type: 'points', target: 250, time: 12, reward: 550, title: 'Перегрузка сети' },
+            { trigger: 2200, type: 'clicks', target: 50, time: 12, reward: 1200, title: 'Гипер-клик' }
+        ];
+        let activeChallenge = null;
+        let challengeTimerId = null;
+
+        const scoreEl = document.getElementById('score');
+        const statsEl = document.getElementById('stats');
+        const evoStageEl = document.getElementById('evo-stage');
+        const circleEl = document.getElementById('click-circle');
+        const btnClickEl = document.getElementById('btn-click-power');
+        const btnAutoEl = document.getElementById('btn-auto-click');
+        const costClickEl = document.getElementById('cost-click');
+        const costAutoEl = document.getElementById('cost-auto');
+        const lvlClickEl = document.getElementById('lvl-click');
+        const lvlAutoEl = document.getElementById('lvl-auto');
+        const toastEl = document.getElementById('toast');
+        const soundBtnEl = document.getElementById('sound-btn');
+        const resetBtnEl = document.getElementById('reset-btn');
+
+        const challengeCardEl = document.getElementById('challenge-card');
+        const challengeTagEl = document.getElementById('challenge-tag');
+        const challengeTimerEl = document.getElementById('challenge-timer');
+        const challengeDescEl = document.getElementById('challenge-desc');
+        const challengeBarEl = document.getElementById('challenge-bar');
+
+        const headEl = document.getElementById('rabbit-head');
+        const earLOuter = document.getElementById('ear-l-outer');
+        const earROuter = document.getElementById('ear-r-outer');
+        const earLInner = document.getElementById('ear-l-inner');
+        const earRInner = document.getElementById('ear-r-inner');
+        const mouthEl = document.getElementById('rabbit-mouth');
+        const eyesNormal = document.getElementById('eyes-normal');
+        const accVisor = document.getElementById('acc-visor');
+        const accBowtie = document.getElementById('acc-bowtie');
+        const accCrown = document.getElementById('acc-crown');
+        const accAura = document.getElementById('acc-aura');
+
+        soundBtnEl.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtnEl.textContent = soundEnabled ? '🔊' : '🔇';
+            soundBtnEl.classList.toggle('muted', !soundEnabled);
+            if (soundEnabled) unlockAudio();
+        });
+
+        resetBtnEl.addEventListener('click', () => {
+            if (!confirm('Сбросить весь прогресс и начать заново?')) return;
+            clearInterval(challengeTimerId);
+            activeChallenge = null;
+            challengeCardEl.classList.add('hidden');
+            challengeCardEl.classList.remove('urgent');
+
+            score = 0;
+            clickPower = 1;
+            autoPerSec = 0;
+            clickLevel = 0;
+            autoLevel = 0;
+            clickUpgradeCost = 15;
+            autoUpgradeCost = 50;
+            currentTier = 1;
+            nextMilestoneIndex = 0;
+
+            localStorage.removeItem(STORAGE_KEY);
+            saveGame();
+            updateRabbitAppearance(true);
+            updateUI();
+            showToast('Прогресс сброшен');
+        });
+
+        let toastTimeout = null;
+        function showToast(text, isFail = false) {
+            toastEl.textContent = text;
+            toastEl.classList.toggle('fail', isFail);
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2500);
+        }
+
+        function checkMilestones() {
+            if (activeChallenge) return;
+
+            if (nextMilestoneIndex < challengeMilestones.length) {
+                const m = challengeMilestones[nextMilestoneIndex];
+                if (score >= m.trigger) {
+                    nextMilestoneIndex++;
+                    startChallenge(m);
+                    return;
+                }
+            } else {
+                const dynamicTrigger = 2200 + (nextMilestoneIndex - challengeMilestones.length + 1) * 2000;
+                if (score >= dynamicTrigger) {
+                    const step = nextMilestoneIndex - challengeMilestones.length + 1;
+                    nextMilestoneIndex++;
+                    startChallenge({
+                        type: step % 2 === 0 ? 'clicks' : 'points',
+                        target: step % 2 === 0 ? 55 + step * 5 : Math.round(score * 0.25),
+                        time: 12,
+                        reward: Math.round(score * 0.35),
+                        title: `Кибер-вызов #${nextMilestoneIndex}`
+                    });
+                }
+            }
+        }
+
+        function startChallenge(config) {
+            activeChallenge = {
+                ...config,
+                progress: 0,
+                remaining: config.time
+            };
+
+            sfxChallengeStart();
+            challengeTagEl.textContent = `⚡ ${config.title}`;
+            challengeDescEl.textContent = config.type === 'clicks'
+                ? `${config.target} кликов за ${config.time}с (Бонус: +${config.reward})`
+                : `+${config.target} очков за ${config.time}с (Бонус: +${config.reward})`;
+
+            challengeCardEl.classList.remove('hidden', 'urgent');
+            updateChallengeUI();
+
+            challengeTimerId = setInterval(() => {
+                if (!activeChallenge) return;
+                activeChallenge.remaining = Math.max(0, +(activeChallenge.remaining - 0.1).toFixed(1));
+
+                if (activeChallenge.remaining <= 3.0) {
+                    challengeCardEl.classList.add('urgent');
+                }
+
+                updateChallengeUI();
+
+                if (activeChallenge.remaining <= 0) {
+                    endChallenge(false);
+                }
+            }, 100);
+        }
+
+        function updateChallengeUI() {
+            if (!activeChallenge) return;
+            challengeTimerEl.textContent = `${activeChallenge.remaining.toFixed(1)}с`;
+            const pct = Math.min(100, (activeChallenge.progress / activeChallenge.target) * 100);
+            challengeBarEl.style.width = `${pct}%`;
+        }
+
+        function advanceChallenge(type, amount) {
+            if (!activeChallenge || activeChallenge.type !== type) return;
+            activeChallenge.progress += amount;
+            updateChallengeUI();
+
+            if (activeChallenge.progress >= activeChallenge.target) {
+                endChallenge(true);
+            }
+        }
+
+        function endChallenge(success) {
+            clearInterval(challengeTimerId);
+            const finished = activeChallenge;
+            activeChallenge = null;
+            challengeCardEl.classList.add('hidden');
+            challengeCardEl.classList.remove('urgent');
+
+            if (success) {
+                score += finished.reward;
+                sfxEvolve();
+                showToast(`🎉 ${finished.title}: +${finished.reward}!`);
+                triggerEvolutionFlash();
+                const rect = circleEl.getBoundingClientRect();
+                spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, '#ffd700');
+                saveGame();
+                updateUI(true);
+            } else {
+                playTone(220, 'sawtooth', 0.25, 0.1, 130);
+                showToast(`⏳ Время вышло!`, true);
+            }
+        }
+
+        function triggerEvolutionFlash() {
+            circleEl.classList.remove('evolve-flash');
+            void circleEl.offsetWidth;
+            circleEl.classList.add('evolve-flash');
+        }
+
+        function updateRabbitAppearance(isInitial = false) {
+            const totalUpgrades = clickLevel + autoLevel;
+            circleEl.classList.remove('tier-2', 'tier-3', 'tier-4');
+
+            let strokeColor = '#00f3ff';
+            let innerEarColor = '#ff007f';
+            let stageText = 'Форма 1: Базовый юнит';
+            let newTier = 1;
+
+            accBowtie.style.display = 'none';
+            accVisor.style.display = 'none';
+            eyesNormal.style.display = 'block';
+            accCrown.style.display = 'none';
+            accAura.style.display = 'none';
+
+            if (totalUpgrades >= 1) {
+                accBowtie.style.display = 'block';
+                stageText = 'Форма 2: Неоновый стиляга';
+                newTier = 2;
+            }
+
+            if (totalUpgrades >= 3) {
+                circleEl.classList.add('tier-2');
+                strokeColor = '#bc13fe';
+                innerEarColor = '#00f3ff';
+                eyesNormal.style.display = 'none';
+                accVisor.style.display = 'block';
+                stageText = 'Форма 3: Кибер-разведчик';
+                newTier = 3;
+            }
+
+            if (totalUpgrades >= 6) {
+                circleEl.classList.remove('tier-2');
+                circleEl.classList.add('tier-3');
+                strokeColor = '#ff007f';
+                innerEarColor = '#39ff14';
+                accCrown.style.display = 'block';
+                stageText = 'Форма 4: Синт-лорд';
+                newTier = 4;
+            }
+
+            if (totalUpgrades >= 10) {
+                circleEl.classList.remove('tier-3');
+                circleEl.classList.add('tier-4');
+                strokeColor = '#39ff14';
+                innerEarColor = '#00f3ff';
+                accAura.style.display = 'block';
+                stageText = 'Форма 5: Гипер-кролик';
+                newTier = 5;
+            }
+
+            if (newTier > currentTier && !isInitial) {
+                sfxEvolve();
+                triggerEvolutionFlash();
+                const rect = circleEl.getBoundingClientRect();
+                spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, strokeColor);
+            }
+            currentTier = newTier;
+
+            headEl.setAttribute('stroke', strokeColor);
+            earLOuter.setAttribute('stroke', strokeColor);
+            earROuter.setAttribute('stroke', strokeColor);
+            mouthEl.setAttribute('stroke', strokeColor);
+            earLInner.setAttribute('fill', innerEarColor);
+            earRInner.setAttribute('fill', innerEarColor);
+            evoStageEl.textContent = stageText;
+        }
+
+        function updateUI(animateScore = false) {
+            scoreEl.textContent = Math.floor(score);
+            if (animateScore) {
+                scoreEl.classList.remove('bump');
+                void scoreEl.offsetWidth;
+                scoreEl.classList.add('bump');
+            }
+            statsEl.textContent = `За клик: ${clickPower} | В секунду: ${autoPerSec}`;
+            costClickEl.textContent = `Цена: ${clickUpgradeCost}`;
+            costAutoEl.textContent = `Цена: ${autoUpgradeCost}`;
+            lvlClickEl.textContent = `Ур. ${clickLevel}`;
+            lvlAutoEl.textContent = `Ур. ${autoLevel}`;
+            btnClickEl.disabled = score < clickUpgradeCost;
+            btnAutoEl.disabled = score < autoUpgradeCost;
+        }
+
+        function spawnFloatingText(x, y, amount) {
+            const el = document.createElement('div');
+            el.className = 'floating-plus';
+            el.textContent = `+${amount}`;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 750);
+        }
+
+        function spawnSparks(x, y, count = 6, customColor = null) {
+            const colors = ['#00f3ff', '#ff007f', '#bc13fe', '#39ff14'];
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark-particle';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const dist = 42 + Math.random() * 50;
+                spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                const color = customColor || colors[Math.floor(Math.random() * colors.length)];
+                spark.style.background = color;
+                spark.style.boxShadow = `0 0 8px ${color}`;
+                spark.style.left = `${x}px`;
+                spark.style.top = `${y}px`;
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 550);
+            }
+        }
+
+        function spawnCircleRipple() {
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.borderColor = getComputedStyle(circleEl).borderColor;
+            circleEl.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 500);
+        }
+
+        function triggerTap(x, y) {
+            score += clickPower;
+            sfxClick();
+
+            circleEl.classList.remove('clicked');
+            void circleEl.offsetWidth;
+            circleEl.classList.add('clicked');
+            spawnCircleRipple();
+
+            spawnFloatingText(x, y, clickPower);
+            spawnSparks(x, y, 6);
+
+            advanceChallenge('clicks', 1);
+            advanceChallenge('points', clickPower);
+            checkMilestones();
+            saveGame();
+            updateUI(true);
+        }
+
+        let lastTouchTime = 0;
+        circleEl.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            lastTouchTime = Date.now();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                triggerTap(t.clientX, t.clientY);
+            }
+        }, { passive: false });
+
+        circleEl.addEventListener('click', (e) => {
+            if (Date.now() - lastTouchTime < 400) return;
+            const rect = circleEl.getBoundingClientRect();
+            const x = e.clientX || (rect.left + rect.width / 2);
+            const y = e.clientY || (rect.top + rect.height / 2);
+            triggerTap(x, y);
+        });
+
+        btnClickEl.addEventListener('click', () => {
+            if (score >= clickUpgradeCost) {
+                score -= clickUpgradeCost;
+                clickPower += 1;
+                clickLevel += 1;
+                clickUpgradeCost = Math.round(clickUpgradeCost * 1.5);
+                sfxUpgrade();
+                updateRabbitAppearance();
+                saveGame();
+                updateUI();
+            }
+        });
+
+        btnAutoEl.addEventListener('click', () => {
+            if (score >= autoUpgradeCost) {
+                score -= autoUpgradeCost;
+                autoPerSec += 1;
+                autoLevel += 1;
+                autoUpgradeCost = Math.round(autoUpgradeCost * 1.6);
+                sfxUpgrade();
+                updateRabbitAppearance();
+                saveGame();
+                updateUI();
+            }
+        });
+
+        setInterval(() => {
+            if (autoPerSec > 0) {
+                score += autoPerSec;
+                advanceChallenge('points', autoPerSec);
+                checkMilestones();
+                saveGame();
+                updateUI(true);
+            }
+        }, 1000);
+
+        const hasSave = loadGame();
+        updateRabbitAppearance(true);
+        updateUI();
+        if (hasSave && score > 0) {
+            showToast(`Прогресс загружен: ${Math.floor(score)} очков`);
+        }
+    </script>
+</body>
+</html>
